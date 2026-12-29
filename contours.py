@@ -23,9 +23,44 @@ while True:
     )
 
     output = frame.copy()
+    
+    for contour in contours:
 
-    cv2.drawContours(output, contours, -1, (0, 255, 0), 2)
+     perimeter = cv2.arcLength(contour, True)
 
+     approx = cv2.approxPolyDP(
+        contour,
+        0.02 * perimeter,
+        True
+    )
+
+     corners = len(approx)
+
+     if corners == 3:
+        shape = "Triangle"
+
+     elif corners == 4:
+        shape = "Rectangle"
+
+     elif corners > 4:
+        shape = "Circle"
+
+     else:
+        shape = "Unknown"
+
+     cv2.drawContours(output, [approx], -1, (0, 255, 0), 2)
+
+     x, y, w, h = cv2.boundingRect(approx)
+
+     cv2.putText(
+        output,
+        shape,
+        (x, y - 10),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.6,
+        (0, 0, 255),
+        2
+    )
 
     cv2.imshow("live cam", frame)
     cv2.imshow("Edges", edges)
